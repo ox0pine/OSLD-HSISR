@@ -1,0 +1,89 @@
+seed: 123
+
+dataset:
+  name: Pavia_Centre
+  root: dataset/Pavia_Centre
+  bands: 102
+  rgb_bands: [70, 40, 10]
+
+codec:
+  grouping:
+    width: 16
+    overlap: 4
+  latent:
+    z_channels: 12
+    boundary_channels: 8
+    memory_tokens: 4
+    memory_channels: 12
+  encoder:
+    hidden_channels: 128
+    num_res_blocks: 4
+    downsample_factor: 2
+  decoder:
+    hidden_channels: 128
+    num_res_blocks: 4
+    upsample_factor: 2
+  fusion:
+    num_blocks: 1
+    relation_hidden_dim: 32
+  relation:
+    num_blocks: 3
+    memory_heads: 4
+  loss:
+    rec_weight: 1.0
+    rec_l1_weight: 0.1
+    spectral_gradient_weight: 0.25
+    spectral_curvature_weight: 0.05
+    overlap_weight: 0.15
+    boundary_weight: 0.15
+    latent_reg_weight: 0.00005
+    sam_weight: 0.4
+    ssim_weight: 0.1
+    highfreq_weight: 0.1
+    highfreq_kernel_size: 5
+    confidence_reg_weight: 0.01
+    memory_reg_weight: 0.001
+
+diffusion:
+  num_train_timesteps: 1000
+  beta_start: 0.0001
+  beta_end: 0.02
+  sample_steps: 5
+  condition_dropout: 0.2
+  timestep_embedding:
+    dim: 128
+    hidden_dim: 512
+  denoiser:
+    inner_channel: 144
+    channel_mults: [1, 2, 4]
+    res_blocks: 2
+    norm_groups: 8
+
+phase1:
+  epochs: 300
+  batch_size: 16
+  lr: 0.00025
+  min_lr: 0.00001
+  weight_decay: 0.00001
+
+phase2:
+  epochs: 60
+  weight_decay: 0.00001
+  scales:
+    x4:
+      batch_size: 12
+      lr: 0.00015
+      min_lr: 0.00001
+      res_blocks: 2
+    x8:
+      batch_size: 8
+      lr: 0.00012
+      min_lr: 0.000005
+      res_blocks: 3
+
+phase3:
+  epochs: 30
+  batch_size: 24
+  lr: 0.0001
+  min_lr: 0.00001
+  weight_decay: 0.00001

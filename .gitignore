@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local datasets, checkpoints, and run outputs
+dataset/*
+!dataset/README.md
+checkpoint/*
+!checkpoint/README.md
+output/*
+!output/.gitkeep
+
+# Raw downloads
+raw_data/
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
