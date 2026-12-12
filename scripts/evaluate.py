@@ -19,16 +19,19 @@ from src.utils.device import resolve_device
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Evaluate OSLD-HSISR")
-    parser.add_argument("--config", required=True, help="Dataset config YAML (e.g. configs/pavia_centre.yaml)")
-    parser.add_argument("--phase", choices=("1", "2", "3", "all"), default="all", help="Evaluation stage (default: all)")
-    parser.add_argument("--scale", type=int, choices=(4, 8), default=4, help="Upscaling factor for Phase 2/3 (default: 4)")
-    parser.add_argument("--checkpoint", default=None, help="Explicit checkpoint path (single phase only)")
+    parser.add_argument("--config", required=True, help="Dataset config YAML, e.g. configs/pavia_centre.yaml")
+    parser.add_argument("--phase", choices=("1", "2", "3", "all"), default="all", help="Evaluation stage")
+    parser.add_argument("--scale", type=int, choices=(4, 8), default=4, help="Upscaling factor for Phase 2 and 3")
+    parser.add_argument("--checkpoint", default=None, help="Explicit checkpoint path for a single phase")
     parser.add_argument("--checkpoint-kind", choices=CHECKPOINT_KINDS, default=DEFAULT_CHECKPOINT_KIND)
-    parser.add_argument("--split", default="test", help="Dataset split to evaluate (default: test)")
-    parser.add_argument("--sample-steps", type=int, default=None, help="Override Phase 2 DDIM steps (default: 5)")
-    parser.add_argument("--device", default="auto", help="Torch device (auto, cpu, cuda, cuda:0)")
+    parser.add_argument("--split", default="test", help="Dataset split to evaluate")
+    parser.add_argument("--sample-steps", type=int, default=None, help="Override Phase 2 DDIM steps")
+    parser.add_argument("--device", default="auto", help="Torch device: auto, cpu, cuda, cuda:0")
     parser.add_argument("--no-save", action="store_true", help="Print metrics only without saving CSVs or figures")
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.phase == "all" and args.checkpoint is not None:
+        parser.error("--checkpoint requires a single --phase (1, 2, or 3)")
+    return args
 
 
 def main() -> None:
@@ -37,18 +40,17 @@ def main() -> None:
     device = resolve_device(args.device)
 
     phases = ("1", "2", "3") if args.phase == "all" else (args.phase,)
-    ckpt = args.checkpoint if args.phase != "all" else None
     save = not args.no_save
 
     for phase in phases:
         if phase == "1":
-            metrics = evaluate_phase1(config, device, checkpoint=ckpt, checkpoint_kind=args.checkpoint_kind, split=args.split, save=save)
+            metrics = evaluate_phase1(config, device, checkpoint=args.checkpoint, checkpoint_kind=args.checkpoint_kind, split=args.split, save=save)
         elif phase == "2":
             metrics = evaluate_phase2(
                 config,
                 args.scale,
                 device,
-                checkpoint=ckpt,
+                checkpoint=args.checkpoint,
                 checkpoint_kind=args.checkpoint_kind,
                 split=args.split,
                 sample_steps=args.sample_steps,
@@ -59,7 +61,7 @@ def main() -> None:
                 config,
                 args.scale,
                 device,
-                checkpoint=ckpt,
+                checkpoint=args.checkpoint,
                 checkpoint_kind=args.checkpoint_kind,
                 split=args.split,
                 save=save,
